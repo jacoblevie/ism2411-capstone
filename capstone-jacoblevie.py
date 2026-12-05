@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 # - 1. LOAD ----------------------------------
-DATA_FILE = "data/capstone_retail.csv"   # - your dataset's file
+DATA_FILE = "data/capstone_ticket_sales.csv"   # - your dataset's file
 df = pd.read_csv(DATA_FILE)
 print("Raw shape:", df.shape)
 print(df.head())
@@ -30,32 +30,33 @@ print(df.isnull().sum())
 df.columns = df.columns.str.lower().str.replace(" ", "_")
 
 # Drop rows missing essential identifiers
-# Reason: cannot attribute revenue without an order date
-df = df.dropna(subset=["order_date"])
+# Reason: cannot attribute revenue without a purchase date
+df = df.dropna(subset=["purchase_date"])
 
-# Parse order_date — coerce bad dates to NaT
-df["order_date"] = pd.to_datetime(df["order_date"], errors="coerce")
+# Parse purchase_date — coerce bad dates to NaT
+df["purchase_date"] = pd.to_datetime(df["purchase_date"], errors="coerce")
 
-# Fix unit_price: strip "$" and ",", convert to float
-df["unit_price"] = df["unit_price"].str.replace("$", "", regex=False)
-df["unit_price"] = df["unit_price"].str.replace(",", "", regex=False).astype(float)
+# Fix ticket_price: strip "$" and ",", convert to float
+df["ticket_price"] = df["ticket_price"].str.replace("$", "", regex=False)
+df["ticket_price"] = df["ticket_price"].str.replace(",", "", regex=False).astype(float)
 
-# Exclude returns (negative unit_price)
+# Exclude returns (negative ticket_price)
 # Reason: question focuses on forward sales; returns analyzed separately
-df = df[df["unit_price"] >= 0]
+df = df[df["ticket_price"] >= 0]
 
 # Remove impossible values that describe() reveals
 # Reason: a quantity of 9999 is a placeholder someone typed, not a real order
-df = df[df["quantity_sold"] != 9999]
+df = df[df["tickets"] != 9999]
 
-# Fill missing quantity_sold with median (low %, aggregate impact minimal)
-df["quantity_sold"] = df["quantity_sold"].fillna(df["quantity_sold"].median())
+# Fill missing tickets with median (low %, aggregate impact minimal)
+df["tickets"] = df["tickets"].fillna(df["tickets"].median())
 
 # Fix category typos: case and spaces first, then the misspellings
 # that value_counts() shows
-df["product_category"] = df["product_category"].str.strip().str.title()
-df["product_category"] = df["product_category"].replace(
-    {"Electronix": "Electronics", "Furnitu Re": "Furniture"}
+print(df['event_type'].str.lower().str.strip().value_counts())
+df["event_type"] = df["event_type"].str.strip().str.title()
+df["event_type"] = df["event_type"].replace(
+    {"Concrt": "Concert", "Family  Show": "Family Show"}
 )
 
 # Remove duplicates
@@ -63,15 +64,15 @@ df = df.drop_duplicates()
 print("Clean shape:", df.shape)
 
 # -- 3. DERIVED COLUMNS ---------------------------------------
-df["revenue"] = df["unit_price"] * df["quantity_sold"]
-df["month"] = df["order_date"].dt.month
-df["quarter"] = df["order_date"].dt.quarter
+df["revenue"] = df["ticket_price"] * df["tickets"]
+df["month"] = df["purchase_date"].dt.month
+df["quarter"] = df["purchase_date"].dt.quarter
 
 # -- 4. DESCRIPTIVE SUMMARY -----------------------------------
 print("\nDescriptive stats (clean):")
 print(df.describe())
-print("\nRevenue by region:")
-print(df.groupby("region")["revenue"].sum().sort_values(ascending=False))
+print("\nRevenue by sales channel:")
+print(df.groupby("sales_channel")["revenue"].sum().sort_values(ascending=False))
 
 # -- 5. BUSINESS QUESTION 1 ------------------------------------
 # [State your question in a comment]
