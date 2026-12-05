@@ -148,7 +148,50 @@ plt.show()
 
 # -- 7. BUSINESS QUESTION 3 ------------------------------------
 # What happened in August?
-# [Analysis + chart]
+
+# Filter dataset to August purchases
+august_data = df[df["month"] == 8]
+
+# Calculate August performance by event type
+august_summary = august_data.groupby("event_type").agg(
+    total_revenue=("revenue", "sum"),
+    tickets_sold=("tickets", "sum"),
+    total_orders=("order_id", "count")
+).reset_index()
+
+# Display August statistics
+print("\nAugust Performance Summary:")
+print("Total Revenue: $", round(august_data["revenue"].sum(), 2))
+print("Total Tickets Sold:", august_data["tickets"].sum())
+print("Total Orders:", len(august_data))
+print("\nPerformance by Event Type:")
+print(august_summary.sort_values("total_revenue", ascending=False))
+
+# Graph August revenue by event type
+plt.figure(figsize=(10, 6))
+
+sns.barplot(
+    data=august_summary,
+    x="event_type",
+    y="total_revenue",
+    hue="event_type",
+    palette="magma",
+    legend=False,
+    errorbar=None
+)
+
+plt.title("August Revenue by Event Type")
+plt.xlabel("Event Type")
+plt.ylabel("Total Revenue ($)")
+plt.gca().yaxis.set_major_formatter(
+    ticker.StrMethodFormatter('${x:,.0f}')
+)
+
+plt.tight_layout()
+plt.savefig('charts/business_question_3_august_revenue_by_event.png')
+plt.show()
+
+# With this graph, we can see august revenue by event, to see what performed the best during august specifically. This could give us insights on seasonal performance, and we see that concerts still outperform, but hockey and basketball are likely not in season, and don't show up on the graph.
 
 # -- 8. SAVE CLEAN DATA ----------------------------------------
 df.to_csv("data/clean_data.csv", index=False)
