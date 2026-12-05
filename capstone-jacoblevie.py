@@ -8,7 +8,7 @@ Business Questions:
   2. Do last-minute buyers pay more, and how do they buy?
   3. What happened in August?
 
-AI Disclosure: [What, if anything, you used AI for]
+AI Disclosure: I used ChatGPT to help with the code for creating graphs 2 and 3. Graph 1, I used AI to help debug, but wrote the code myself with my past labs as a reference.
 """
 
 import pandas as pd
@@ -23,7 +23,9 @@ print("Raw shape:", df.shape)
 print(df.head())
 df.info()
 print(df.isnull().sum())
-print(df.columns.tolist())
+print(df.columns.tolist()) 
+
+# Check what the dataset looks like, generally
 
 # - 2. CLEAN --------------------------------
 # Document every decision with a comment explaining WHY.
@@ -69,12 +71,14 @@ print("Clean shape:", df.shape)
 df["revenue"] = df["ticket_price"] * df["tickets"]
 df["month"] = df["purchase_date"].dt.month
 df["quarter"] = df["purchase_date"].dt.quarter
+# Create columns for revenue, month, and quarter to help answer the business questions
 
 # -- 4. DESCRIPTIVE SUMMARY -----------------------------------
 print("\nDescriptive stats (clean):")
 print(df.describe())
 print("\nRevenue by sales channel:")
 print(df.groupby("sales_channel")["revenue"].sum().sort_values(ascending=False))
+# Print statistics about revenue by sales channel to get a glimpse at the sales channels and confirm the data is clean
 
 # -- 5. BUSINESS QUESTION 1 ------------------------------------
 # Which events bring in the most revenue?
@@ -109,7 +113,7 @@ plt.show()
 # Concert is clearly the top revenue generator, followed by all other categories very low. We could infer from this that the arena should focus on booking more concerts, as they are the most profitable events.
 
 # -- 6. BUSINESS QUESTION 2 ------------------------------------
-# Do last-minute buyers pay more, and how do they buy?
+# When do the majority of purchases occur for each sales channel?
 
 # Categorize purchases based on how close they were to the event
 df["purchase_timing"] = pd.cut(
@@ -147,7 +151,7 @@ plt.show()
 # Website often pays earlier, while Mobile app tends to pay the latest. This suggests that the arena should focus on improving the mobile app experience to encourage earlier purchases.
 
 # -- 7. BUSINESS QUESTION 3 ------------------------------------
-# What happened in August?
+# Which events gather the most revenue in August, and what differences do we notice from the year-round graph?
 
 # Filter dataset to August purchases
 august_data = df[df["month"] == 8]
